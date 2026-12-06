@@ -1,13 +1,13 @@
 # FlowForensics · 流量包分析工具
 
-> 抓包不难，难的是几百兆的 pcap 里到底哪几段有用。
+> 抓包不难，难的是几百兆的 pcap 里，到底哪几段有用。
 
-**Windows 10 / 11 64 位** · **全程本地分析** · **一机一码，离线可用** · **内置 CyberChef**
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20x64-0078D6?style=flat-square&logo=windows&logoColor=white) ![Version](https://img.shields.io/badge/version-v1.0-2EA44F?style=flat-square) ![Offline](https://img.shields.io/badge/offline-100%25%20local-6F42C1?style=flat-square) ![Trial](https://img.shields.io/badge/trial-3%20days%20free-0EA5E9?style=flat-square) ![License](https://img.shields.io/badge/license-Commercial-FF6B35?style=flat-square)
 
 <!--
-  截图位置：在 GitHub 编辑本文件时，把截图直接拖进编辑框，
-  会自动生成 ![](https://...) 链接，然后把这段注释删掉。
-  建议放 3 张：主界面、分析结果、报告导出。
+  截图已就位：docs/screenshots/ 下的 flow-1 ~ flow-7 + wechat-qr.png
+  上传仓库时整个 docs 文件夹一起传即可，README 里的引用不用改。
+  以后换图：保持文件名不变，直接覆盖。
 -->
 
 ---
@@ -20,8 +20,7 @@
 
 解压后双击 `FlowForensics.exe` 运行，**无需安装、无需 Python 环境**。
 
-> 首次打开会显示一串**机器码**，发给我们即可获得授权。
-> 还没决定的话，可以先领 **3 天全功能免费试用**。
+> 首次打开会显示一串**机器码**，把它发给我们即可获得授权（可先领 3 天免费试用）。
 
 **下载说明：** 请下载 `FlowForensics_v1.0_客户版.zip`。
 Releases 里附带的 `Source code` 是仓库说明快照，不是软件，请忽略。
@@ -30,7 +29,7 @@ Releases 里附带的 `Source code` 是仓库说明快照，不是软件，请�
 
 ## 它解决什么问题
 
-一次取证，手上可能同时有十几 G 的流量包。真正要回答的问题只有几个：
+一次取证，手上可能同时有十几 G 的流量包。真正要回答的其实只有几个问题：
 
 - 这台机器跟谁通信过？
 - 有没有文件被传出去、传了什么？
@@ -38,57 +37,66 @@ Releases 里附带的 `Source code` 是仓库说明快照，不是软件，请�
 - 邮件是谁发给谁的，附件是什么？
 - 有没有 C2 回连的迹象？
 
-但要在 Wireshark 里回答这些问题，得跟着 TCP 流一条条看，一天下来眼睛先废。
+但在 Wireshark 里回答这些问题，得跟着 TCP 流一条条看，一天下来眼睛先废。
 
-**FlowForensics 的工作是把「找」这一步自动化**：先梳理会话、还原内容、挑出可疑，你只需要在少数几条上做判断。
+**FlowForensics 把「找」这一步自动化**：先梳理会话、还原内容、挑出可疑，你只需要在少数几条上做判断。
 
 ---
 
-## 功能
+## 界面预览
 
-### 一、会话与协议梳理
+### 📦 一键取证：49 个问题，能答的先答掉
 
-- 按五元组聚合会话，一眼看清谁在跟谁说话、聊了多久、传了多少
-- **DNS / HTTP / TLS** 全解析：域名、URL、请求头、证书、User-Agent
-- 协议分布统计：哪些服务在用、占比多少、用了哪些非常规端口
-- **帧级详情**：单个数据包的全字段解析，中英双栏对照 Wireshark 术语，会看包的人零学习成本
+<img src="docs/screenshots/flow-1-main.jpg" width="100%">
 
-### 二、内容还原
+拖入 pcap 点「一键取证」，它把该问的问题列成清单——最新事件、HTTP 请求、DNS、TLS、C2…
+能自动作答的直接给出答案并附证据编号，答不了的标「未答」，让你知道还差什么。
 
-- **邮件会话分析**：支持 **SMTP / POP3 / IMAP**，还原收发件人、主题、正文、附件，往来关系直接成表
-- **WebShell 流量还原**：支持 **冰蝎 / 哥斯拉 / 蚁剑 / 天蝎 / 魔蝎** 及通用加密方式，
-  把加密通信还原成明文，看清执行的命令、参数和回包
-- **文件提取**：从 HTTP 流中把传输的文件捞出来，落地保存
+### 🔬 帧级详情：字段和 Wireshark 一一对应
 
-### 三、可疑线索定位
+<img src="docs/screenshots/flow-2-frame.jpg" width="100%">
 
-- **C2 通信专项分析**：识别心跳、固定间隔回连、特征请求等 C2 迹象
-- DNS 异常、非常规端口、可疑 User-Agent、加密流量特征
-- 每条线索给出**证据位置**（哪个流、第几个包），人工确认后写入报告
+单包全字段解析，协议栈、时间戳、端口、标志位都在。会看包的人零学习成本，
+不用再在两个工具之间来回切。
 
-### 四、样本与静态特征
+> 图中 IP 已做脱敏处理。
 
-- PE 头特征、关键字符串提取，对流量里捞出的样本做初步判断
-- 不用另开工具就能回答「这个 exe 像什么」
+### 🛡️ WebShell 流量还原：冰蝎、哥斯拉、蚁剑、天蝎、魔蝎
 
-### 五、编码与加解密工具箱
+<img src="docs/screenshots/flow-3-webshell.jpg" width="100%">
 
-- 内置常用编码、解码、加解密、哈希、格式转换，CyberChef 风格的流程编排
-- 抓到可疑字符串直接处理，不用在多个在线工具之间来回倒
-- **内置 CyberChef 本地实例**，断网也能用，数据不出本机
+自动识别家族与加密方式，密钥、请求路径、明文命令、回包全部摊开。
+自定义加密也能用「通用」模式配合工具箱手工处理。
 
-### 六、报告与交付
+### 📎 文件提取：从 SMTP / POP3 / HTTP 里把附件捞出来
 
-- 一键导出 **TXT / Markdown / HTML / Word / PDF / CSV**
-- 报告含检材信息、分析项结论、协议统计、可疑清单、证据位置
-- 适合作为取证记录、应急复盘报告、教学案例
-- 可提取 SHA-256 校验值，交付留痕
+<img src="docs/screenshots/flow-4-files.jpg" width="100%">
 
-### 七、AI 辅助（可选）
+MIME 类型、大小、来源会话、承载协议、SHA-256 一应俱全，一键保存到本地。
+出证时这份哈希清单就是最好的完整性证明。
 
-- 可接入你自己的大模型接口（OpenAI 兼容 / Anthropic 兼容）
-- 让 AI 读分析结果、归纳结论、起草报告段落
-- **不填接口就完全不联网**，数据不出本机
+### 🧰 工具箱：编码解码、哈希、加解密一站到底
+
+<img src="docs/screenshots/flow-5-toolbox.jpg" width="100%">
+
+Base64 / Base32 / Base58、Hex、URL 编码、压缩解压、常见哈希、AES / DES / RC4……
+抓到可疑字符串直接处理，不用把数据复制到一堆在线工具里。
+
+### 📄 报告导出：结论 + 证据，直接能交付
+
+<img src="docs/screenshots/flow-6-report.jpg" width="100%">
+
+每个问题都带「依据」列（DHCP 下发、tls.handshake、http.request 等），
+导出 HTML / Word / PDF / Markdown / CSV，交付不用再排版。
+
+> 图中 DNS 与 SNI 结果已做脱敏处理。
+
+### 🤖 AI 分析：把结果整理成威胁概览和 IOC
+
+<img src="docs/screenshots/flow-7-ai.jpg" width="100%">
+
+接入你自己的大模型接口，让它读分析结果、归纳攻击链、抽取 IOC。
+**不填接口就完全不联网**，涉密项目直接关掉。
 
 ---
 
@@ -100,6 +108,7 @@ Releases 里附带的 `Source code` 是仓库说明快照，不是软件，请�
 | 应用层协议 | HTTP、HTTPS（TLS 元数据）、DNS、SMTP、POP3、IMAP |
 | 传输层 | TCP / UDP 会话重组 |
 | WebShell 家族 | 冰蝎、哥斯拉、蚁剑、天蝎、魔蝎、通用 |
+| 文件提取 | HTTP / SMTP / POP3 / IMAP 附件与内嵌文件 |
 | 报告格式 | TXT、Markdown、HTML、Word、PDF、CSV |
 | 系统 | Windows 10 / 11 64 位 |
 
@@ -121,7 +130,7 @@ Releases 里附带的 `Source code` 是仓库说明快照，不是软件，请�
 
 ## 授权与价格
 
-**3 天免费试用**：功能与正式版完全一致，每台电脑限领一次。
+**3 天免费试用**：功能与正式版完全一致，每台电脑限领一次。下载后打开软件会显示一串**机器码**，把它发给我们，10 分钟内回你一个试用码；粘回窗口即可使用，不需要注册账号。
 
 | 授权期限 | 价格 | 折合 |
 |---|---|---|
@@ -189,10 +198,13 @@ Releases 里附带的 `Source code` 是仓库说明快照，不是软件，请�
 
 ## 联系
 
-- QQ：`594642532`
-- 微信：见购买页二维码
+**QQ：** `594642532`
 
-工作日 9:00–22:00 在线，发码一般 10 分钟内，最迟 24 小时。
+**微信：** 扫码添加，备注「购买」或「售后」
+
+<img src="docs/screenshots/wechat-qr.png" width="180" alt="微信二维码">
+
+工作时间内一般 **10 分钟**内回码，最迟 24 小时。
 
 ---
 
